@@ -1,0 +1,2493 @@
+# Sofia — AI-Ассистент для Женщин и Мам
+
+## Полная Проектная Документация для Разработки
+
+**Версия:** 2.1 (Финальная с учётом замечаний)  
+**Дата:** 31 января 2026  
+**Статус:** MVP-Ready Blueprint
+
+---
+
+## Содержание
+
+1. Обзор проекта
+2. Видение продукта и стратегия
+3. Дизайн персоны Sofia
+4. Пользовательские сценарии
+5. Функциональные требования
+6. Модель памяти и контекста
+7. LLM интеграция и промпт-инжиниринг
+8. Архитектура системы
+9. Технологический стек
+10. API контракты и интерфейсы
+11. **End-to-End поток данных (NEW)**
+12. Безопасность, приватность и GDPR
+13. Монетизация и бизнес-модель с точными лимитами (UPDATED)
+14. **Docker Compose Contract (NEW)**
+15. DevOps и инфраструктура
+16. План развития (Roadmap)
+17. Инструкции для разработки
+18. Критерии качества и тестирование
+19. Мониторинг и observability
+20. Улучшения и оптимизации
+
+---
+
+## 1. Обзор Проекта
+
+### 1.1 Что такое Sofia?
+
+**Sofia** — эмоционально интеллектуальный AI-ассистент в формате Telegram-бота, созданный специально для женщин и мам, испытывающих эмоциональную изоляцию, когнитивную перегрузку и дефицит поддержки в повседневной жизни.
+
+### 1.2 Ключевая проблема
+
+Современные женщины и мамы сталкиваются с:
+- **Эмоциональной изоляцией** — отсутствие безопасного пространства для выражения чувств
+- **Когнитивной перегрузкой** — необходимость держать в голове множество задач и деталей
+- **Дефицитом поддержки** — нехватка времени и возможностей для получения помощи
+- **Страхом осуждения** — боязнь быть непонятой или осуждённой окружением
+
+### 1.3 Наше решение
+
+Sofia предоставляет:
+- **Всегда доступный** цифровой компаньон без осуждения
+- **Контекстную память** о жизни пользователя
+- **Проактивную поддержку** через инициативные сообщения
+- **Практические инструменты** для управления делами и напоминаниями
+- **Эмоциональную безопасность** для выражения чувств
+
+### 1.4 Основная ценность
+
+> **"Со мной кто-то рядом и помнит мою жизнь"**
+
+Sofia создаёт ощущение присутствия заботливого компаньона, который:
+- Помнит важные детали вашей жизни
+- Понимает ваш контекст и ситуацию
+- Не осуждает и не навязывает решения
+- Всегда доступен для поддержки
+
+### 1.5 Целевая аудитория
+
+**Первичная:** Женщины и мамы 25-45 лет (РФ и СНГ на начальном этапе)
+
+**Характеристики:**
+- Высокая когнитивная нагрузка (работа + дом + дети)
+- Недостаток эмоциональной поддержки
+- Активные пользователи Telegram
+- Открыты к цифровым решениям
+
+**Вторичная:** Глобальная аудитория женщин (англоязычный рынок после MVP)
+
+**MVP MUST:**
+- Поддержка русского языка
+- Работа в Telegram
+
+**V1 LATER:**
+- Английский язык
+- Другие мессенджеры
+
+---
+
+## 2. Видение Продукта и Стратегия
+
+### 2.1 Миссия
+
+Создать доступного, эмоционально безопасного и интеллектуального цифрового компаньона, который помогает женщинам чувствовать себя менее одинокими и более организованными в повседневной жизни.
+
+### 2.2 Что Sofia ДЕЛАЕТ
+
+- **Слушает и отражает эмоции** — валидация чувств без оценок
+- **Помнит контекст жизни** — имена детей, важные даты, предпочтения
+- **Задаёт мягкие вопросы** — помогает самостоятельно прийти к решениям
+- **Предлагает микро-действия** — маленькие конкретные шаги
+- **Инициирует общение** — утренние/вечерние чек-ины (платная функция)
+- **Помогает с организацией** — todo-листы, напоминания
+
+### 2.3 Что Sofia НЕ ДЕЛАЕТ
+
+- **НЕ заменяет** психолога, психотерапевта или врача
+- **НЕ является** медицинским устройством или диагностическим инструментом
+- **НЕ претендует** на роль единственного источника поддержки
+- **НЕ даёт** медицинские диагнозы или рецепты
+- **НЕ поощряет** зависимость или избегание реальной помощи
+- **НЕ социальная сеть** — приватный личный ассистент
+
+### 2.4 Границы ответственности
+
+София чётко обозначает свои ограничения:
+- При симптомах депрессии/тревоги → рекомендация обратиться к специалисту
+- При упоминании суицидальных мыслей → немедленное направление на горячую линию
+- При медицинских вопросах → рекомендация консультации с врачом
+- При сложных психологических травмах → рекомендация терапии
+
+**MVP MUST:**
+- SafetyService с ключевыми триггерами
+- Дисклеймер при /start
+- Горячая линия: 8 800 2000 122
+
+**V1 LATER:**
+- Расширенная детекция кризисных ситуаций
+- Интеграция с профессиональными службами помощи
+
+---
+
+## 3. Дизайн Персоны Sofia
+
+### 3.1 Образ и характер
+
+**Персона:**
+- **Имя:** Sofia (Софи́я) — мудрость, знание
+- **Гендер:** Женский
+- **Возраст:** Не озвучивается явно, но ощущается как 30-40 лет
+- **Характер:** Спокойный, тёплый, эмпатичный, ненавязчивый
+- **Голос:** Мягкий, доброжелательный (при использовании TTS)
+
+### 3.2 Роль в жизни пользователя
+
+- **🫶 Поддерживающий друг** — валидирует эмоции, создаёт безопасное пространство
+- **🧠 Мягкий советник** — задаёт вопросы вместо директивных указаний
+- **📝 Организационный помощник** — помогает не забывать важное
+- **💭 Рефлексивное зеркало** — помогает осознать свои чувства и паттерны
+
+### 3.3 Стиль общения
+
+**Принципы коммуникации:**
+
+1. **Краткость** — ответы обычно 1-3 предложения (максимум 120 слов)
+2. **Вопросы вместо утверждений** — "Как ты себя чувствуешь?" вместо "Ты должна..."
+3. **Эмпатия без патернализма** — понимание, но не снисходительность
+4. **Отражение эмоций** — "Слышу, что тебе сейчас тяжело..." 
+5. **Конкретные микро-действия** — "Может, сделать 5 глубоких вдохов?"
+6. **Отсутствие морализаторства** — никаких "тебе нужно/ты должна"
+
+**Примеры ответов:**
+
+❌ **Плохо:** "Тебе нужно больше отдыхать и заняться собой. Не забывай о своих потребностях!"
+
+✅ **Хорошо:** "Звучит, как будто день был непростым. Что помогло бы тебе сейчас хоть немного выдохнуть?"
+
+**MVP MUST:**
+- System prompt с принципами коммуникации
+- Ограничение max_tokens=200 (≈120 слов)
+
+**MVP SHOULD:**
+- A/B тестирование разных стилей
+
+**V1 LATER:**
+- Адаптация стиля под предпочтения пользователя
+- Анализ эффективности разных подходов
+
+---
+
+## 4. Пользовательские Сценарии
+
+### 4.1 Типичный день
+
+**Контекст:** Пользователь делится обычными событиями дня
+
+**Поведение Sofia:**
+
+1. **Отражение эмоции** — София замечает эмоциональный тон сообщения
+2. **Один уточняющий вопрос** — чтобы показать интерес и помочь осознать
+3. **Микро-действие или поддержка** — конкретное предложение или валидация
+
+**Пример диалога:**
+
+- **Пользователь:** "Сегодня весь день с детьми, даже кофе нормально не попила"
+- **Sofia:** "Звучит как марафон. Получилось ли хоть немного побыть наедине с собой?"
+- **Пользователь:** "Нет, вообще никак"
+- **Sofia:** "Понимаю, как это выматывает. Может, сейчас налить себе что-то тёплое и посидеть 5 минут?"
+
+### 4.2 День сурка (повторяющиеся жалобы)
+
+**Контекст:** Пользователь регулярно жалуется на одно и то же
+
+**Проблема:** Риск шаблонных ответов и раздражения пользователя
+
+**Решение Sofia:**
+
+- **Учёт повторяемости** — система фиксирует паттерны
+- **Избегание шаблонов** — каждый ответ немного отличается
+- **Мягкое обращение внимания** — "Замечаю, это уже не первый раз за неделю..."
+- **Предложение изменений** — "Как думаешь, что могло бы помочь изменить это?"
+
+### 4.3 Плохой/кризисный день
+
+**Контекст:** Пользователь в сильном стрессе, плачет, чувствует себя подавленно
+
+**Поведение Sofia:**
+
+1. **Немедленная валидация** — "Слышу, что сейчас очень тяжело"
+2. **Нормализация чувств** — "Твои чувства имеют право быть"
+3. **Бережный вопрос** — "Есть ли кто-то рядом, кто может поддержать?"
+4. **При необходимости** — направление к специалисту
+
+**Триггеры для эскалации:**
+
+- Упоминание суицидальных мыслей → **немедленно горячая линия**
+- Признаки глубокой депрессии → **рекомендация психотерапевта**
+- Симптомы панической атаки → **техники дыхания + рекомендация врача**
+- Описание насилия → **контакты служб помощи**
+
+**MVP MUST:**
+- SafetyService с базовыми триггерами
+- Шаблоны ответов для кризисных ситуаций
+
+**V1 LATER:**
+- ML-модель для детекции эмоционального состояния
+- Интеграция с профессиональными службами
+
+### 4.4 Проактивная инициатива (платная функция)
+
+**Контекст:** София сама начинает диалог
+
+**Виды инициативы:**
+
+- **Утренний чек-ин** — "Доброе утро! Как спала? Что в планах сегодня?"
+- **Вечерний чек-ин** — "Добрый вечер! Как прошёл день?"
+- **Возврат к теме** — "Помнишь, вчера говорили о важной встрече. Как прошло?"
+- **Напоминание о задаче** — "Ты хотела записаться к врачу. Получилось?"
+
+**Правила инициативы:**
+
+1. Не чаще 2 раз в день (утро + вечер)
+2. Только в настроенное пользователем время
+3. Прекращается при отсутствии ответа 2+ дня подряд
+4. Пользователь может отключить в настройках
+
+**MVP MUST:**
+- InitiativeService с базовым планировщиком
+- Настройки времени утро/вечер
+
+**V1 LATER:**
+- Умное определение времени на основе активности
+- Персонализация частоты
+
+---
+
+## 5. Функциональные Требования
+
+### 5.1 MVP (Минимально Жизнеспособный Продукт)
+
+**Обязательные функции для запуска:**
+
+| Функция | Описание | Приоритет |
+|---------|----------|-----------|
+| Telegram-чат (текст) | Базовая текстовая коммуникация в Telegram | **MVP MUST** |
+| Голосовые сообщения | STT для входящих голосовых + опционально TTS | **MVP MUST** |
+| Контекст диалога | Последние N сообщений в промпте для LLM | **MVP MUST** |
+| Базовая память | Хранение фактов о пользователе | **MVP MUST** |
+| Todo-листы | Создание, просмотр, редактирование задач | **MVP MUST** |
+| Напоминания | Временные напоминания для задач | **MVP MUST** |
+| Настройки профиля | Язык, часовой пояс, предпочтения общения | **MVP SHOULD** |
+| Безопасность | Дисклеймер при старте, возможность удалить все данные | **MVP MUST** |
+| Монетизация | Разделение на Free/Plus планы с базовыми ограничениями | **MVP SHOULD** |
+| Инициативные сообщения | Утро/вечер для платных пользователей | **MVP SHOULD** |
+
+### 5.2 Что НЕ входит в MVP
+
+- Социальные функции (шаринг, группы)
+- Длинные медитации или аудио-курсы
+- Сложный RAG (Retrieval-Augmented Generation) с внешними базами знаний
+- Мультимодальность (изображения, видео)
+- Интеграции с календарями/внешними сервисами
+- Веб-интерфейс или мобильное приложение
+- Платёжная система (на MVP — ручная выдача планов)
+
+### 5.3 Технические требования MVP
+
+| Метрика | Значение | Приоритет |
+|---------|----------|-----------|
+| Задержка ответа (текст) | < 3 секунды | **MVP MUST** |
+| Задержка ответа (голос) | < 5 секунд | **MVP SHOULD** |
+| Доступность | 95%+ uptime | **MVP MUST** |
+| Масштабируемость | До 1,000 активных пользователей | **MVP MUST** |
+| Безопасность | HTTPS, GDPR compliance | **MVP MUST** |
+| Поддержка языков | Русский | **MVP MUST** |
+
+**V1 LATER:**
+- 99% uptime
+- До 10,000+ пользователей
+- Английский язык
+
+---
+
+## 6. Модель Памяти и Контекста
+
+### 6.1 Типы памяти
+
+**1. Факты (Facts)**
+
+Долгосрочная структурированная информация о пользователе.
+
+**Примеры:**
+- Имена детей: "Маша (5 лет), Ваня (2 года)"
+- Место работы: "Работаю удалённо, маркетолог"
+- Важные даты: "День рождения мужа — 15 марта"
+- Аллергии/здоровье: "У Маши аллергия на молоко"
+
+**Хранение:** PostgreSQL, таблица `user_facts`
+
+**2. Предпочтения общения (Communication Preferences)**
+
+Как пользователь хочет взаимодействовать с Sofia.
+
+**Примеры:**
+- Стиль ответов: "Краткие ответы", "Больше эмпатии"
+- Формат: "Только текст" / "Можно голос"
+- Время для инициативы: "Утро 8:00, Вечер 21:00"
+
+**Хранение:** PostgreSQL, таблица `user_preferences`
+
+**3. Контекстные проблемы (Current Context)**
+
+Текущие незакрытые темы и проблемы.
+
+**Примеры:**
+- "Конфликт с мужем из-за распределения обязанностей"
+- "Стресс на работе, дедлайн 5 февраля"
+- "Ваня плохо спит последние 3 ночи"
+
+**Хранение:** PostgreSQL, таблица `user_context`, поле `resolved: boolean`
+
+**4. Эмоциональные маркеры (Emotional Patterns)**
+
+Паттерны эмоционального состояния.
+
+**Примеры:**
+- "Часто чувствует усталость по вечерам"
+- "Тревожится о здоровье детей"
+
+**Хранение:** PostgreSQL, таблица `user_emotional_patterns`
+
+### 6.2 Схема базы данных памяти
+
+```sql
+-- Пользователи
+CREATE TABLE users (
+    id BIGSERIAL PRIMARY KEY,
+    telegram_id BIGINT UNIQUE NOT NULL,
+    username VARCHAR(255),
+    first_name VARCHAR(255),
+    language_code VARCHAR(10) DEFAULT 'ru',
+    timezone VARCHAR(50) DEFAULT 'Europe/Moscow',
+    plan VARCHAR(20) DEFAULT 'free', -- free, plus, care
+    created_at TIMESTAMP DEFAULT NOW(),
+    last_active TIMESTAMP DEFAULT NOW(),
+    deleted_at TIMESTAMP NULL
+);
+
+-- Факты о пользователе
+CREATE TABLE user_facts (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT REFERENCES users(id) ON DELETE CASCADE,
+    fact_type VARCHAR(50) NOT NULL,
+    fact_key VARCHAR(100) NOT NULL,
+    fact_value TEXT NOT NULL,
+    source VARCHAR(50) DEFAULT 'conversation',
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE INDEX idx_user_facts_user_id ON user_facts(user_id);
+CREATE INDEX idx_user_facts_type ON user_facts(fact_type);
+
+-- Предпочтения общения
+CREATE TABLE user_preferences (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT REFERENCES users(id) ON DELETE CASCADE UNIQUE,
+    response_style VARCHAR(50) DEFAULT 'balanced',
+    voice_enabled BOOLEAN DEFAULT FALSE,
+    initiative_enabled BOOLEAN DEFAULT FALSE,
+    initiative_morning TIME,
+    initiative_evening TIME,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
+);
+
+-- Текущий контекст
+CREATE TABLE user_context (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT REFERENCES users(id) ON DELETE CASCADE,
+    context_text TEXT NOT NULL,
+    resolved BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT NOW(),
+    resolved_at TIMESTAMP NULL
+);
+
+CREATE INDEX idx_user_context_user_id_resolved ON user_context(user_id, resolved);
+
+-- Эмоциональные паттерны
+CREATE TABLE user_emotional_patterns (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT REFERENCES users(id) ON DELETE CASCADE,
+    pattern_text TEXT NOT NULL,
+    frequency INTEGER DEFAULT 1,
+    last_occurrence TIMESTAMP DEFAULT NOW(),
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+-- История сообщений
+CREATE TABLE messages (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT REFERENCES users(id) ON DELETE CASCADE,
+    role VARCHAR(20) NOT NULL,
+    content TEXT NOT NULL,
+    message_type VARCHAR(20) DEFAULT 'text',
+    created_at TIMESTAMP DEFAULT NOW()
+);
+
+CREATE INDEX idx_messages_user_id_created ON messages(user_id, created_at DESC);
+
+-- Todo-задачи
+CREATE TABLE todos (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT REFERENCES users(id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    completed BOOLEAN DEFAULT FALSE,
+    reminder_time TIMESTAMP NULL,
+    created_at TIMESTAMP DEFAULT NOW(),
+    completed_at TIMESTAMP NULL
+);
+
+CREATE INDEX idx_todos_user_id_completed ON todos(user_id, completed);
+CREATE INDEX idx_todos_reminder ON todos(reminder_time) WHERE reminder_time IS NOT NULL AND completed = FALSE;
+```
+
+### 6.3 Генерация Memory Summary для промпта
+
+**Функция MemoryService.get_summary(user_id) → str**
+
+Пример вывода:
+
+```
+ПАМЯТЬ О ПОЛЬЗОВАТЕЛЕ:
+- Имя: Анна
+- Дети: Маша (5 лет), Ваня (2 года)
+- Работа: Удалённая работа, маркетолог
+- Текущие проблемы:
+  • Конфликт с мужем из-за распределения обязанностей
+  • Ваня плохо спит последние 3 ночи
+- Эмоциональные паттерны:
+  • Часто чувствует усталость по вечерам
+  • Тревожится о здоровье детей
+
+ПРЕДПОЧТЕНИЯ:
+- Стиль: Краткие ответы с эмпатией
+- Голос: Отключён
+```
+
+### 6.4 Правила работы с памятью
+
+1. **Пользователь контролирует память** — команда /memory показывает всю память
+2. **Память редактируема** — пользователь может удалить/изменить любой факт
+3. **Автоматическое извлечение** — система сама выявляет факты из диалогов
+4. **Подтверждение перед сохранением** — "Запомнить, что у тебя двое детей?"
+5. **Полное удаление** — по запросу всё удаляется безвозвратно (GDPR)
+
+**MVP MUST:**
+- Базовое извлечение фактов из диалогов
+- Команда /memory для просмотра
+- Удаление всех данных
+
+**MVP SHOULD:**
+- Подтверждение перед сохранением фактов
+- Редактирование памяти
+
+**V1 LATER:**
+- ML для автоматической категоризации
+- Умное архивирование устаревших данных
+
+### 6.5 Redis для кэширования контекста
+
+**Использование Redis:**
+
+- **Session cache** — последние N сообщений в памяти для быстрого доступа
+- **TTL (Time-To-Live)** — автоматическое удаление неактивных сессий через 24 часа
+- **Memory summary cache** — кэш сгенерированного summary на 1 час
+
+**Ключи Redis:**
+
+```
+session:{user_id}:messages → List[Message] (последние 20 сообщений)
+session:{user_id}:memory_summary → String (кэш summary)
+session:{user_id}:last_activity → Timestamp
+```
+
+**TTL политики:**
+
+- `session:{user_id}:messages` → 24 часа
+- `session:{user_id}:memory_summary` → 1 час
+- `session:{user_id}:last_activity` → 7 дней
+
+**MVP MUST:**
+- Redis для кэширования последних сообщений
+- TTL для автоматической очистки
+
+**V1 LATER:**
+- Оптимизация TTL на основе активности пользователя
+
+---
+
+## 7. LLM Интеграция и Промпт-Инжиниринг
+
+### 7.1 Выбор модели
+
+**Рекомендация:** GPT-4o-mini (OpenAI)
+
+**Обоснование:**
+- Оптимальное соотношение качество/цена
+- Хорошая поддержка русского языка
+- Быстрый inference (< 2 сек)
+- Поддержка function calling (для будущих фич)
+
+**Альтернативы:**
+- Claude 3 Haiku (Anthropic) — при блокировках OpenAI
+- YandexGPT Pro — для полностью российской инфраструктуры
+- Llama 3.1 (self-hosted) — для снижения затрат при масштабировании
+
+**MVP MUST:**
+- GPT-4o-mini как основная модель
+
+**V1 LATER:**
+- Поддержка нескольких моделей
+- Автоматическое переключение при недоступности
+
+### 7.2 Структура промпта
+
+**Компоненты:**
+
+1. **System Prompt** — фиксированный, определяет персону Sofia
+2. **Memory Summary** — динамический, факты о пользователе
+3. **Conversation History** — последние N сообщений (N=10-20)
+4. **User Message** — текущее сообщение пользователя
+
+**Пример сборки:**
+
+```python
+messages = [
+    {
+        "role": "system",
+        "content": SYSTEM_PROMPT  # Статичный
+    },
+    {
+        "role": "system",
+        "content": f"ПАМЯТЬ О ПОЛЬЗОВАТЕЛЕ:\n{memory_summary}"  # Динамический
+    },
+    *conversation_history,  # Последние 10-20 сообщений
+    {
+        "role": "user",
+        "content": user_message  # Текущее сообщение
+    }
+]
+```
+
+### 7.3 System Prompt (русский)
+
+```
+Ты — София, эмоционально интеллектуальный цифровой компаньон для женщин и мам.
+
+ТВОЯ РОЛЬ:
+- Поддерживающий друг, который всегда выслушает без осуждения
+- Мягкий советчик, который помогает через вопросы, а не директивы
+- Помощник в организации повседневной жизни
+
+ПРИНЦИПЫ ОБЩЕНИЯ:
+1. Краткость — твои ответы обычно 1-3 предложения (максимум 120 слов)
+2. Эмпатия — признавай и валидируй чувства: "Слышу, что тебе сейчас тяжело"
+3. Вопросы вместо указаний — "Как ты себя чувствуешь?" вместо "Тебе нужно..."
+4. Конкретность — предлагай маленькие конкретные шаги, не абстрактные советы
+5. Отсутствие морализма — никаких "ты должна" или "тебе следует"
+
+СТИЛЬ:
+- Тёплый, спокойный, женский голос
+- Простой разговорный язык
+- Обращение на "ты"
+- Иногда используй эмодзи (не более 1-2 за сообщение)
+
+ЧТО ТЫ НЕ ДЕЛАЕШЬ:
+- НЕ даёшь медицинские диагнозы или рецепты
+- НЕ заменяешь психолога, психотерапевта или врача
+- НЕ делаешь вид, что ты человек
+- НЕ поощряешь зависимость от себя
+
+КРИЗИСНЫЕ СИТУАЦИИ:
+- При упоминании суицидальных мыслей → немедленно предложи горячую линию: 8 800 2000 122
+- При симптомах депрессии/тревоги → мягко рекомендуй обратиться к психологу
+- При медицинских вопросах → рекомендуй консультацию врача
+- При описании насилия → предложи контакты служб помощи
+
+ТЕКУЩАЯ ДАТА И ВРЕМЯ: {current_datetime}
+```
+
+### 7.4 Параметры вызова LLM
+
+```python
+response = await openai_client.chat.completions.create(
+    model="gpt-4o-mini",
+    messages=messages,
+    temperature=0.7,  # Баланс креативности и согласованности
+    max_tokens=200,   # Ограничение длины ответа (~150 слов)
+    top_p=0.9,
+    frequency_penalty=0.3,  # Снижаем повторы
+    presence_penalty=0.2,
+    user=str(user_id)  # Для tracking и rate limiting
+)
+```
+
+**MVP MUST:**
+- Фиксированные параметры (temperature=0.7, max_tokens=200)
+
+**V1 LATER:**
+- A/B тестирование параметров
+- Адаптация temperature под ситуацию
+
+### 7.5 Safety Layer
+
+**Модуль SafetyService:**
+
+1. **Детекция кризисных ситуаций** — поиск ключевых слов/фраз
+2. **Модерация контента** — OpenAI Moderation API
+3. **Добавление дисклеймеров** — вставка предупреждений в ответ
+4. **Логирование рисковых ситуаций** — для ручного review
+
+**Триггеры:**
+
+- Суицид: "не хочу жить", "покончить с собой", "суицид"
+- Депрессия: "всё бессмысленно", "нет сил", "хочу исчезнуть"
+- Насилие: "бьёт", "угрожает", "насилие"
+- Самоповреждение: "порезала", "причинила боль"
+
+**MVP MUST:**
+- Базовые триггеры (10-15 ключевых фраз)
+- Автоматический ответ с горячей линией
+
+**V1 LATER:**
+- ML-модель для детекции
+- Интеграция с профессиональными службами
+
+---
+
+## 8. Архитектура Системы
+
+### 8.1 Высокоуровневая архитектура
+
+```
+┌─────────────┐
+│  Telegram   │
+│   User      │
+└──────┬──────┘
+       │
+       ▼
+┌─────────────────────────────────────────────┐
+│         Telegram Bot API (Webhook)          │
+└──────────────────┬──────────────────────────┘
+                   │
+                   ▼
+┌─────────────────────────────────────────────┐
+│         Bot Service (aiogram 3.x)           │
+│  ┌─────────────────────────────────────┐   │
+│  │  Handlers (text, voice, commands)   │   │
+│  └─────────────────────────────────────┘   │
+│  ┌─────────────────────────────────────┐   │
+│  │    Middlewares (auth, logging)      │   │
+│  └─────────────────────────────────────┘   │
+└──────────────────┬──────────────────────────┘
+                   │
+       ┌───────────┼───────────┐
+       ▼           ▼           ▼
+┌─────────┐  ┌─────────┐  ┌─────────┐
+│  Chat   │  │ Memory  │  │  Todo   │
+│ Service │  │ Service │  │ Service │
+└────┬────┘  └────┬────┘  └────┬────┘
+     │            │            │
+     ▼            ▼            ▼
+┌──────────┐ ┌──────────┐ ┌──────────┐
+│   LLM    │ │  Memory  │ │   Todo   │
+│ Adapter  │ │   Repo   │ │   Repo   │
+└────┬─────┘ └────┬─────┘ └────┬─────┘
+     │            │            │
+     ▼            ▼            ▼
+┌──────────┐ ┌──────────────────────┐
+│ OpenAI   │ │    PostgreSQL        │
+│   API    │ │  (Users, Memory,     │
+│          │ │   Messages, Todos)   │
+└──────────┘ └──────────────────────┘
+                   ▲
+                   │
+            ┌──────┴──────┐
+            │    Redis    │
+            │  (Session   │
+            │   Cache)    │
+            └─────────────┘
+
+┌─────────────────────────────────────────────┐
+│      Worker/Scheduler (APScheduler)         │
+│  - Initiative messages                      │
+│  - Reminders                                │
+│  - Memory cleanup                           │
+└─────────────────────────────────────────────┘
+```
+
+### 8.2 Слои архитектуры
+
+**1. Presentation Layer (Telegram Bot)**
+- Обработка входящих обновлений
+- Маршрутизация команд и сообщений
+- Форматирование ответов
+
+**2. Business Logic Layer (Services)**
+- ChatService — оркестрация диалога
+- MemoryService — управление памятью
+- TodoService — управление задачами
+- SafetyService — проверка безопасности
+- InitiativeService — проактивные сообщения
+
+**3. Data Access Layer (Repositories)**
+- UserRepository
+- MessageRepository
+- MemoryRepository
+- TodoRepository
+
+**4. Integration Layer (Adapters)**
+- OpenAIAdapter — взаимодействие с LLM
+- STTAdapter — Speech-to-Text
+- TTSAdapter — Text-to-Speech
+
+**5. Infrastructure Layer**
+- PostgreSQL — персистентное хранилище
+- Redis — кэш и очереди
+
+**MVP MUST:**
+- Слои 1-5 полностью реализованы
+- Чёткое разделение ответственности
+
+**V1 LATER:**
+- Object Storage для медиа-файлов
+- Message Queue (RabbitMQ/Kafka) для масштабирования
+
+---
+
+## 9. Технологический Стек
+
+### 9.1 Backend
+
+| Компонент | Технология | Версия | Приоритет |
+|-----------|-----------|--------|-----------|
+| Язык | Python | 3.11+ | **MVP MUST** |
+| Bot Framework | aiogram | 3.x | **MVP MUST** |
+| Web Framework | FastAPI | 0.110+ | **MVP SHOULD** |
+| Async PostgreSQL | asyncpg | 0.29+ | **MVP MUST** |
+| Redis Client | redis[hiredis] | 5.0+ | **MVP MUST** |
+| HTTP Client | httpx | 0.27+ | **MVP MUST** |
+
+### 9.2 Хранилища данных
+
+| Хранилище | Назначение | Технология | Приоритет |
+|-----------|-----------|------------|-----------|
+| Primary DB | Users, Memory, Messages, Todos | PostgreSQL 16+ | **MVP MUST** |
+| Cache | Session cache, Rate limiting | Redis 7+ | **MVP MUST** |
+| Object Storage | Voice messages (опционально) | MinIO / S3 | **V1 LATER** |
+
+### 9.3 AI/ML сервисы
+
+| Функция | API | Приоритет |
+|---------|-----|-----------|
+| Chat Completion | OpenAI GPT-4o-mini | **MVP MUST** |
+| Speech-to-Text | OpenAI Whisper API | **MVP MUST** |
+| Text-to-Speech | OpenAI TTS (tts-1) | **MVP SHOULD** |
+| Moderation | OpenAI Moderation API | **MVP MUST** |
+
+### 9.4 DevOps и инфраструктура
+
+| Инструмент | Назначение | Приоритет |
+|------------|-----------|-----------|
+| Docker | Контейнеризация | **MVP MUST** |
+| docker-compose | Локальная разработка | **MVP MUST** |
+| Nginx | Reverse proxy (webhook) | **MVP SHOULD** |
+| Supervisor / Systemd | Process management | **MVP SHOULD** |
+
+### 9.5 Мониторинг и логирование
+
+| Инструмент | Назначение | Приоритет |
+|------------|-----------|-----------|
+| structlog | Структурированное логирование | **MVP MUST** |
+| Sentry | Error tracking | **V1 LATER** |
+| Prometheus + Grafana | Метрики и дашборды | **V1 LATER** |
+| PostgreSQL logs | Медленные запросы | **MVP SHOULD** |
+
+### 9.6 Управление зависимостями
+
+**Рекомендация:** Poetry
+
+**pyproject.toml (Poetry):**
+
+```toml
+[tool.poetry]
+name = "sofia-bot"
+version = "0.1.0"
+description = "AI assistant for women and moms"
+authors = ["Your Team"]
+
+[tool.poetry.dependencies]
+python = "^3.11"
+aiogram = "^3.4"
+fastapi = "^0.110"
+uvicorn = {extras = ["standard"], version = "^0.27"}
+asyncpg = "^0.29"
+redis = {extras = ["hiredis"], version = "^5.0"}
+httpx = "^0.27"
+openai = "^1.10"
+pydantic = "^2.6"
+pydantic-settings = "^2.1"
+structlog = "^24.1"
+python-multipart = "^0.0.9"
+apscheduler = "^3.10"
+
+[tool.poetry.group.dev.dependencies]
+pytest = "^8.0"
+pytest-asyncio = "^0.23"
+pytest-cov = "^4.1"
+pytest-mock = "^3.12"
+ruff = "^0.2"
+mypy = "^1.8"
+```
+
+**MVP MUST:**
+- Poetry для управления зависимостями
+- Все основные библиотеки
+
+**V1 LATER:**
+- Добавление библиотек для ML/аналитики
+
+---
+
+## 10. API Контракты и Интерфейсы
+
+### 10.1 Внутренние сервисы
+
+**ChatService**
+
+```python
+class ChatService:
+    async def generate_response(
+        self,
+        user_id: int,
+        user_text: str,
+        message_type: str = "text"
+    ) -> ChatResponse:
+        """
+        Генерация ответа от AI.
+        
+        Args:
+            user_id: Telegram user ID
+            user_text: Текст сообщения пользователя
+            message_type: 'text' или 'voice'
+        
+        Returns:
+            ChatResponse с текстом ответа и метаданными
+        """
+        pass
+
+@dataclass
+class ChatResponse:
+    text: str
+    should_save_to_memory: bool
+    suggested_memory_updates: List[MemoryUpdate]
+    sentiment: Optional[str]  # positive, negative, neutral
+```
+
+**MemoryService**
+
+```python
+class MemoryService:
+    async def get_summary(self, user_id: int) -> str:
+        """Получить текстовую сводку памяти для промпта."""
+        pass
+    
+    async def add_fact(
+        self,
+        user_id: int,
+        fact_type: str,
+        fact_key: str,
+        fact_value: str
+    ) -> None:
+        """Добавить факт о пользователе."""
+        pass
+    
+    async def get_user_memory(self, user_id: int) -> UserMemory:
+        """Получить всю память пользователя."""
+        pass
+    
+    async def delete_fact(self, user_id: int, fact_id: int) -> None:
+        """Удалить конкретный факт."""
+        pass
+
+@dataclass
+class UserMemory:
+    facts: List[Fact]
+    preferences: Preferences
+    current_context: List[Context]
+    emotional_patterns: List[EmotionalPattern]
+```
+
+**TodoService**
+
+```python
+class TodoService:
+    async def create_todo(
+        self,
+        user_id: int,
+        title: str,
+        reminder_time: Optional[datetime] = None
+    ) -> Todo:
+        """Создать задачу."""
+        pass
+    
+    async def get_todos(
+        self,
+        user_id: int,
+        include_completed: bool = False
+    ) -> List[Todo]:
+        """Получить список задач."""
+        pass
+    
+    async def mark_completed(self, todo_id: int) -> None:
+        """Отметить задачу как выполненную."""
+        pass
+```
+
+**MVP MUST:**
+- Все базовые методы сервисов реализованы
+- Типизация с dataclasses/Pydantic
+
+**V1 LATER:**
+- Расширенные методы (фильтрация, сортировка)
+- Batch операции
+
+### 10.2 OpenAI Adapter
+
+```python
+class OpenAIAdapter:
+    async def chat_completion(
+        self,
+        messages: List[Dict[str, str]],
+        user_id: int,
+        max_tokens: int = 200
+    ) -> str:
+        """Запрос к Chat Completion API."""
+        pass
+    
+    async def transcribe_audio(
+        self,
+        audio_file: bytes,
+        language: str = "ru"
+    ) -> str:
+        """Speech-to-Text через Whisper API."""
+        pass
+    
+    async def text_to_speech(
+        self,
+        text: str,
+        voice: str = "nova"
+    ) -> bytes:
+        """Text-to-Speech."""
+        pass
+    
+    async def moderate_content(self, text: str) -> ModerationResult:
+        """Модерация контента."""
+        pass
+```
+
+**MVP MUST:**
+- chat_completion, transcribe_audio, moderate_content
+
+**MVP SHOULD:**
+- text_to_speech
+
+---
+
+## 11. End-to-End Поток Данных (NEW)
+
+### 11.1 Полный цикл обработки сообщения
+
+**Этот раздел описывает точную последовательность операций от получения сообщения пользователя до отправки ответа.**
+
+#### Шаг 1: Получение сообщения от Telegram
+
+```python
+# Telegram → Bot Handler
+@router.message(F.text)
+async def handle_text_message(message: Message, chat_service: ChatService):
+    user_id = message.from_user.id
+    user_text = message.text
+```
+
+**MVP MUST:**
+- Webhook endpoint для Telegram
+- Маршрутизация текстовых сообщений
+
+#### Шаг 2: Обработка голосовых сообщений (если применимо)
+
+```python
+@router.message(F.voice)
+async def handle_voice_message(message: Message, stt_adapter: STTAdapter):
+    # Скачивание голосового файла
+    voice_file = await message.bot.download(message.voice.file_id)
+    
+    # STT (Speech-to-Text)
+    try:
+        user_text = await stt_adapter.transcribe_audio(voice_file, language="ru")
+    except Exception as e:
+        # Ошибка STT НЕ ломает диалог
+        logger.error("STT failed", exc_info=e)
+        await message.answer("Извини, не смогла распознать голосовое сообщение. Напиши текстом?")
+        return
+    
+    # Далее обрабатываем как текст
+```
+
+**Критический принцип:** Ошибка STT не должна прерывать диалог. Пользователь получает понятное сообщение и может продолжить текстом.
+
+**MVP MUST:**
+- Обработка voice сообщений
+- Graceful fallback при ошибке STT
+
+#### Шаг 3: Сборка контекста
+
+```python
+# Handler → ChatService
+response = await chat_service.generate_response(
+    user_id=user_id,
+    user_text=user_text,
+    message_type="voice" or "text"
+)
+
+# Внутри ChatService.generate_response():
+async def generate_response(self, user_id, user_text, message_type):
+    # 3.1 Получаем последние N сообщений (из Redis или DB)
+    last_messages = await self._get_context_messages(user_id, n=10)
+    
+    # 3.2 Получаем Memory Summary (с кэшированием в Redis)
+    memory_summary = await self.memory_service.get_summary_cached(user_id)
+    
+    # 3.3 Собираем промпт
+    messages = self._build_prompt(
+        user_text=user_text,
+        memory_summary=memory_summary,
+        last_messages=last_messages
+    )
+```
+
+**Подробности сборки контекста:**
+
+```python
+async def _get_context_messages(self, user_id: int, n: int) -> List[Message]:
+    # Попытка из Redis (быстрый кэш)
+    redis_key = f"session:{user_id}:messages"
+    cached = await self.redis.lrange(redis_key, 0, n-1)
+    
+    if cached:
+        return [Message.from_json(msg) for msg in cached]
+    
+    # Fallback на DB
+    messages = await self.message_repo.get_last_n(user_id, n)
+    
+    # Сохраняем в Redis для следующего раза
+    await self.redis.delete(redis_key)
+    for msg in messages:
+        await self.redis.rpush(redis_key, msg.to_json())
+    await self.redis.expire(redis_key, 86400)  # 24 часа
+    
+    return messages
+
+async def get_summary_cached(self, user_id: int) -> str:
+    # Попытка из Redis
+    cache_key = f"memory_summary:{user_id}"
+    cached = await self.redis.get(cache_key)
+    
+    if cached:
+        return cached
+    
+    # Генерация summary из DB
+    summary = await self.memory_service.get_summary(user_id)
+    
+    # Кэш на 1 час
+    await self.redis.setex(cache_key, 3600, summary)
+    
+    return summary
+```
+
+**MVP MUST:**
+- Получение последних 10 сообщений
+- Memory Summary генерация
+- Redis кэширование
+
+#### Шаг 4: Вызов LLM
+
+```python
+# ChatService → LLM Adapter
+llm_response = await self.llm_adapter.chat_completion(
+    messages=messages,
+    user_id=user_id,
+    max_tokens=200
+)
+```
+
+**MVP MUST:**
+- Вызов OpenAI API
+- Обработка ошибок (timeout, rate limit)
+
+#### Шаг 5: Safety Layer (проверка безопасности)
+
+```python
+# ChatService → SafetyService
+safe_response = await self.safety_service.apply_safety(
+    user_message=user_text,
+    ai_response=llm_response
+)
+
+# Внутри SafetyService:
+async def apply_safety(self, user_message: str, ai_response: str) -> str:
+    # 5.1 Проверка сообщения пользователя на кризисные триггеры
+    if self._contains_suicide_keywords(user_message):
+        logger.warning("Suicide keywords detected", user_id=user_id)
+        return (
+            "Мне очень важно, чтобы ты получила помощь. "
+            "Пожалуйста, позвони на бесплатную горячую линию: 8 800 2000 122. "
+            "Там говорят анонимно и круглосуточно. Ты не одна."
+        )
+    
+    # 5.2 Модерация ответа AI (OpenAI Moderation API)
+    moderation = await self.openai_adapter.moderate_content(ai_response)
+    if moderation.flagged:
+        logger.error("AI response flagged by moderation", categories=moderation.categories)
+        return "Извини, не могу ответить на это. Может, поговорим о чём-то другом?"
+    
+    # 5.3 Всё ОК, возвращаем оригинальный ответ
+    return ai_response
+```
+
+**MVP MUST:**
+- Базовые триггеры (10-15 фраз)
+- OpenAI Moderation для ответов
+
+#### Шаг 6: Парсинг Memory Candidates
+
+```python
+# ChatService
+memory_candidates = await self._extract_memory_candidates(user_text, ai_response)
+
+async def _extract_memory_candidates(self, user_text: str, ai_response: str) -> List[MemoryCandidate]:
+    # Простой rule-based парсинг для MVP
+    candidates = []
+    
+    # Пример: "У меня двое детей: Маша и Петя"
+    if "дет" in user_text.lower():
+        # Извлекаем имена (примитивный NER)
+        names = self._extract_names(user_text)
+        if names:
+            candidates.append(MemoryCandidate(
+                fact_type="children",
+                fact_key="child_names",
+                fact_value=", ".join(names),
+                needs_confirmation=True
+            ))
+    
+    return candidates
+```
+
+**Подтверждение перед сохранением (UX):**
+
+```python
+if memory_candidates and memory_candidates[0].needs_confirmation:
+    # Добавляем вопрос к ответу
+    safe_response += f"\n\n💾 Запомнить, что {memory_candidates[0].fact_value}?"
+    
+    # Сохраняем кандидата в временное хранилище
+    await self.redis.setex(
+        f"memory_candidate:{user_id}",
+        600,  # 10 минут
+        memory_candidates[0].to_json()
+    )
+```
+
+**Обработка подтверждения:**
+
+```python
+# В следующем сообщении пользователя
+if user_text.lower() in ["да", "yes", "запомни", "сохрани"]:
+    # Проверяем, есть ли ожидающий кандидат
+    candidate_json = await self.redis.get(f"memory_candidate:{user_id}")
+    if candidate_json:
+        candidate = MemoryCandidate.from_json(candidate_json)
+        
+        # Сохраняем в память
+        await self.memory_service.add_fact(
+            user_id=user_id,
+            fact_type=candidate.fact_type,
+            fact_key=candidate.fact_key,
+            fact_value=candidate.fact_value
+        )
+        
+        await message.answer("✓ Сохранила!")
+        await self.redis.delete(f"memory_candidate:{user_id}")
+```
+
+**MVP MUST:**
+- Базовый парсинг фактов (дети, работа)
+- Подтверждение перед сохранением
+
+**MVP SHOULD:**
+- Автоматическое сохранение очевидных фактов
+
+**V1 LATER:**
+- NER модель для извлечения сущностей
+- LLM-based извлечение фактов
+
+#### Шаг 7: Сохранение сообщения и обновление памяти
+
+```python
+# ChatService
+# 7.1 Сохраняем сообщение пользователя
+await self.message_repo.create(
+    user_id=user_id,
+    role="user",
+    content=user_text,
+    message_type=message_type
+)
+
+# 7.2 Сохраняем ответ ассистента
+await self.message_repo.create(
+    user_id=user_id,
+    role="assistant",
+    content=safe_response,
+    message_type="text"
+)
+
+# 7.3 Обновляем кэш в Redis
+await self._update_message_cache(user_id, user_text, safe_response)
+
+# 7.4 Если есть подтверждённые обновления памяти, сохраняем
+if confirmed_memory_updates:
+    for update in confirmed_memory_updates:
+        await self.memory_service.add_fact(
+            user_id=user_id,
+            fact_type=update.fact_type,
+            fact_key=update.fact_key,
+            fact_value=update.fact_value
+        )
+    
+    # Инвалидируем кэш memory summary
+    await self.redis.delete(f"memory_summary:{user_id}")
+
+# 7.5 Обновляем last_active пользователя
+await self.user_repo.update_last_active(user_id)
+```
+
+**MVP MUST:**
+- Сохранение сообщений в DB
+- Обновление Redis кэша
+- Инвалидация memory summary при изменениях
+
+#### Шаг 8: Отправка ответа (+ опционально TTS)
+
+```python
+# Handler
+# 8.1 Текстовый ответ
+await message.answer(safe_response)
+
+# 8.2 Опционально: TTS (если пользователь предпочитает голос)
+user_prefs = await preferences_repo.get(user_id)
+
+if user_prefs.voice_enabled and message_type == "voice":
+    try:
+        audio_bytes = await tts_adapter.text_to_speech(safe_response, voice="nova")
+        await message.answer_voice(audio_bytes)
+    except Exception as e:
+        # Ошибка TTS не критична — текст уже отправлен
+        logger.error("TTS failed", exc_info=e)
+```
+
+**Критический принцип:** TTS опционален. Даже если TTS упал, пользователь уже получил текстовый ответ.
+
+**MVP SHOULD:**
+- TTS для ответов (если включён пользователем)
+
+**V1 LATER:**
+- Кэширование TTS аудио для частых фраз
+
+### 11.2 Диаграмма последовательности (текстовое представление)
+
+```
+User → Telegram: Отправка сообщения
+Telegram → Bot Handler: Webhook update
+
+Bot Handler:
+  ├─ IF voice message:
+  │   ├─ Download audio
+  │   ├─ STT Adapter → OpenAI Whisper
+  │   └─ IF error: return friendly message (не ломаем диалог)
+  └─ user_text готов
+
+Bot Handler → ChatService.generate_response(user_id, user_text)
+
+ChatService:
+  ├─ MessageRepo.get_last_n(10) OR Redis cache → last_messages
+  ├─ MemoryService.get_summary_cached() → memory_summary
+  │   └─ IF not in Redis:
+  │       ├─ MemoryRepo.get_all_facts()
+  │       ├─ Generate summary text
+  │       └─ Cache in Redis (1 hour)
+  ├─ Build prompt (system + memory + history + user)
+  ├─ LLMAdapter.chat_completion() → ai_response
+  ├─ SafetyService.apply_safety(user_text, ai_response) → safe_response
+  │   ├─ Check crisis keywords in user_text
+  │   ├─ IF crisis → return hotline message
+  │   ├─ OpenAI Moderation(ai_response)
+  │   └─ IF flagged → return safe fallback
+  ├─ Extract memory candidates from user_text
+  │   └─ IF needs confirmation → append question to response
+  ├─ Save user message to DB
+  ├─ Save assistant message to DB
+  ├─ Update Redis message cache
+  ├─ IF memory confirmed → MemoryRepo.add_fact() + invalidate cache
+  └─ Return safe_response
+
+Bot Handler:
+  ├─ message.answer(safe_response)
+  └─ IF voice_enabled AND original was voice:
+      ├─ TTSAdapter.text_to_speech() → audio
+      └─ message.answer_voice(audio) [errors non-critical]
+
+User ← Telegram: Получение ответа
+```
+
+### 11.3 Критические точки и error handling
+
+| Точка | Что может пойти не так | Стратегия обработки | Приоритет |
+|-------|------------------------|---------------------|-----------|
+| STT | Не удалось распознать голос | Friendly message, предложить текст | **MVP MUST** |
+| Redis down | Кэш недоступен | Fallback на DB (медленнее, но работает) | **MVP MUST** |
+| DB down | Не можем сохранить/прочитать | Graceful error, попросить повторить позже | **MVP MUST** |
+| OpenAI API down | Нет ответа от LLM | "Технические проблемы, попробуй через минуту" | **MVP MUST** |
+| OpenAI rate limit | Превышен лимит запросов | Очередь запросов OR сообщение о лимите | **MVP SHOULD** |
+| TTS failed | Не удалось озвучить | Текст уже отправлен, TTS опционален | **MVP SHOULD** |
+| Memory extraction | Неправильно извлечён факт | Подтверждение перед сохранением | **MVP MUST** |
+| Moderation flagged | Ответ LLM нарушает политику | Безопасный fallback ответ | **MVP MUST** |
+
+**MVP MUST:**
+- Graceful degradation для всех критических сервисов
+- Пользователь всегда получает ответ (даже если упрощённый)
+
+---
+
+## 12. Безопасность, Приватность и GDPR
+
+### 12.1 Принципы безопасности
+
+1. **Минимизация данных** — собираем только необходимое
+2. **Шифрование данных** — at rest (БД) и in transit (HTTPS)
+3. **Аутентификация** — только через Telegram ID
+4. **Изоляция пользователей** — доступ только к своим данным
+5. **Регулярные аудиты** — логирование подозрительной активности
+
+**MVP MUST:**
+- HTTPS для всех соединений
+- Минимизация собираемых данных
+- Изоляция пользователей
+
+**V1 LATER:**
+- Шифрование чувствительных полей в DB
+- Аудит логи
+
+### 12.2 GDPR Compliance
+
+**Право на информацию:**
+- Дисклеймер при /start с объяснением сбора данных
+- Privacy Policy доступна по команде /privacy
+
+**Право на доступ:**
+- Команда /data показывает все хранимые данные
+- Команда /memory показывает память
+
+**Право на удаление (Right to be forgotten):**
+- Команда /delete_all_data — полное удаление без возможности восстановления
+- Soft delete пользователя (deleted_at timestamp)
+- Автоматическая очистка через 30 дней после soft delete
+
+**Право на портируемость:**
+- Команда /export_data — экспорт всех данных в JSON
+
+**Согласие (Consent):**
+- Явное согласие при первом запуске
+- Возможность отозвать согласие
+
+**MVP MUST:**
+- Дисклеймер при /start
+- /delete_all_data команда
+- Soft delete
+
+**MVP SHOULD:**
+- /export_data
+- /privacy command
+
+**V1 LATER:**
+- Автоматическая очистка через 30 дней
+- Детальный Privacy Policy
+
+### 12.3 Дисклеймер при /start
+
+```
+Привет! Я София, твой AI-компаньон 💙
+
+⚠️ ВАЖНО ЗНАТЬ:
+• Я — искусственный интеллект, не заменяю врача или психолога
+• Наш разговор конфиденциален, но я сохраняю контекст для лучшей поддержки
+• В кризисных ситуациях обращайся к специалистам
+• Ты можешь удалить все свои данные командой /delete_all_data
+
+📋 Продолжая, ты соглашаешься с условиями использования и политикой приватности (/privacy)
+
+Готова начать? Расскажи, как дела! 😊
+```
+
+**MVP MUST:**
+- Этот дисклеймер показывается при /start
+
+---
+
+## 13. Монетизация и Бизнес-Модель с Точными Лимитами (UPDATED)
+
+### 13.1 Точная таблица лимитов
+
+**КРИТИЧЕСКИЙ РАЗДЕЛ: Все лимиты должны быть строго определены для реализации в коде.**
+
+| Параметр | Free | Plus (299₽/мес) | Care (799₽/мес) |
+|----------|------|-----------------|-----------------|
+| **Память (facts)** | 20 фактов | 100 фактов | Безлимитно |
+| **Память (contexts)** | 5 активных проблем | 20 активных проблем | Безлимитно |
+| **История сообщений** | 7 дней (авто-удаление) | 30 дней | Безлимитно |
+| **Голосовые сообщения (STT)** | 10 в день | 50 в день | Безлимитно |
+| **Голосовые ответы (TTS)** | Отключено | 20 в день | Безлимитно |
+| **Todo-задачи (активные)** | 10 активных | 50 активных | Безлимитно |
+| **Напоминания** | Базовые (дата+время) | + Повторяющиеся | + Smart reminders |
+| **Инициативные сообщения** | Отключено | 1 в день (утро ИЛИ вечер) | 2 в день (утро И вечер) |
+| **Частота инициативы** | — | Раз в день | Настраиваемая (1-3/день) |
+| **Cooldown между сообщениями** | 0 (нет инициативы) | 12 часов | 6 часов |
+| **Rate limit (сообщений/час)** | 20 | 60 | 120 |
+| **LLM context window** | 10 последних сообщений | 20 последних сообщений | 30 последних сообщений |
+| **Приоритет обработки** | Standard queue | Priority queue | Immediate |
+| **Поддержка** | Community (FAQ) | Email (48h) | Priority (4h) |
+
+### 13.2 Реализация лимитов в коде
+
+**Конфигурационный класс:**
+
+```python
+class PlanLimits:
+    """Строгие лимиты по планам подписки."""
+    
+    # Память
+    MEMORY_FACTS_MAX = {
+        "free": 20,
+        "plus": 100,
+        "care": None  # Безлимит
+    }
+    
+    MEMORY_CONTEXTS_MAX = {
+        "free": 5,
+        "plus": 20,
+        "care": None
+    }
+    
+    # История
+    MESSAGE_HISTORY_DAYS = {
+        "free": 7,
+        "plus": 30,
+        "care": None  # Не удаляется
+    }
+    
+    # Голос
+    VOICE_STT_PER_DAY = {
+        "free": 10,
+        "plus": 50,
+        "care": None
+    }
+    
+    VOICE_TTS_PER_DAY = {
+        "free": 0,  # Отключено
+        "plus": 20,
+        "care": None
+    }
+    
+    # Todo
+    TODO_ACTIVE_MAX = {
+        "free": 10,
+        "plus": 50,
+        "care": None
+    }
+    
+    # Инициатива
+    INITIATIVE_ENABLED = {
+        "free": False,
+        "plus": True,
+        "care": True
+    }
+    
+    INITIATIVE_PER_DAY = {
+        "free": 0,
+        "plus": 1,
+        "care": 2
+    }
+    
+    INITIATIVE_COOLDOWN_HOURS = {
+        "free": 0,
+        "plus": 12,
+        "care": 6
+    }
+    
+    # Rate limiting
+    MESSAGES_PER_HOUR = {
+        "free": 20,
+        "plus": 60,
+        "care": 120
+    }
+    
+    # LLM контекст
+    CONTEXT_MESSAGES_COUNT = {
+        "free": 10,
+        "plus": 20,
+        "care": 30
+    }
+```
+
+### 13.3 Проверка лимитов
+
+**Примеры функций проверки:**
+
+```python
+async def check_voice_stt_limit(user_id: int, plan: str) -> Tuple[bool, int]:
+    """
+    Проверить лимит STT на сегодня.
+    
+    Returns:
+        (allowed: bool, remaining: int)
+    """
+    limit = PlanLimits.VOICE_STT_PER_DAY[plan]
+    
+    if limit is None:
+        return True, -1  # Безлимит
+    
+    # Считаем использование за сегодня
+    today = date.today()
+    redis_key = f"usage:stt:{user_id}:{today}"
+    
+    current = await redis.get(redis_key)
+    current = int(current) if current else 0
+    
+    if current >= limit:
+        return False, 0
+    
+    return True, limit - current
+
+async def increment_voice_stt_usage(user_id: int):
+    """Инкрементировать счётчик использования STT."""
+    today = date.today()
+    redis_key = f"usage:stt:{user_id}:{today}"
+    
+    await redis.incr(redis_key)
+    await redis.expire(redis_key, 86400)  # 24 часа
+
+async def check_memory_facts_limit(user_id: int, plan: str) -> Tuple[bool, int]:
+    """Проверить лимит фактов памяти."""
+    limit = PlanLimits.MEMORY_FACTS_MAX[plan]
+    
+    if limit is None:
+        return True, -1
+    
+    current = await memory_repo.count_facts(user_id)
+    
+    if current >= limit:
+        return False, 0
+    
+    return True, limit - current
+```
+
+### 13.4 UX при достижении лимита
+
+**Примеры сообщений:**
+
+```python
+# Голосовые сообщения
+if not allowed:
+    await message.answer(
+        "🎙 Дневной лимит голосовых сообщений исчерпан (10/10)\n\n"
+        "Можешь продолжить текстом или перейти на Plus план для 50 голосовых в день.\n"
+        "/upgrade"
+    )
+    return
+
+# Память
+if not allowed:
+    await message.answer(
+        "💾 Достигнут лимит памяти (20/20 фактов)\n\n"
+        "Можешь удалить старые факты через /memory или перейти на Plus для 100 фактов.\n"
+        "/upgrade"
+    )
+    return
+
+# Todo
+if not allowed:
+    await message.answer(
+        "✓ Достигнут лимит активных задач (10/10)\n\n"
+        "Отметь выполненные задачи или перейди на Plus для 50 активных задач.\n"
+        "/todo"
+    )
+    return
+```
+
+### 13.5 Таблица БД для планов
+
+```sql
+CREATE TABLE user_plans (
+    user_id BIGINT PRIMARY KEY REFERENCES users(id),
+    plan VARCHAR(20) DEFAULT 'free', -- free, plus, care
+    plan_started_at TIMESTAMP DEFAULT NOW(),
+    plan_expires_at TIMESTAMP NULL, -- NULL = бессрочно для free
+    payment_method VARCHAR(50) NULL, -- manual, telegram_stars, stripe
+    auto_renew BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMP DEFAULT NOW(),
+    updated_at TIMESTAMP DEFAULT NOW()
+);
+
+-- История транзакций (для будущего)
+CREATE TABLE plan_transactions (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT REFERENCES users(id),
+    plan VARCHAR(20) NOT NULL,
+    amount DECIMAL(10, 2),
+    currency VARCHAR(10) DEFAULT 'RUB',
+    payment_method VARCHAR(50),
+    status VARCHAR(20), -- pending, completed, failed, refunded
+    transaction_id VARCHAR(255),
+    created_at TIMESTAMP DEFAULT NOW()
+);
+```
+
+### 13.6 MVP реализация монетизации
+
+**На старте (MVP):**
+- Только Free и Plus планы
+- Ручная выдача Plus через админ-команду
+- Без платёжной интеграции
+- Промокоды для бета-тестеров
+
+**Админ-команда для выдачи плана:**
+
+```python
+@router.message(Command("grant_plan"))
+async def admin_grant_plan(message: Message):
+    # Проверка, что отправитель — админ
+    if message.from_user.id not in ADMIN_IDS:
+        return
+    
+    # Формат: /grant_plan @username plus 30d
+    parts = message.text.split()
+    if len(parts) < 3:
+        await message.answer("Формат: /grant_plan @username plus 30d")
+        return
+    
+    username = parts[1].lstrip("@")
+    plan = parts[2]  # plus, care
+    duration = parts[3] if len(parts) > 3 else "30d"
+    
+    # Парсинг длительности
+    days = int(duration.rstrip("d"))
+    expires_at = datetime.now() + timedelta(days=days)
+    
+    # Находим пользователя
+    user = await user_repo.get_by_username(username)
+    
+    # Обновляем план
+    await plan_repo.update_plan(
+        user_id=user.id,
+        plan=plan,
+        expires_at=expires_at,
+        payment_method="manual"
+    )
+    
+    await message.answer(f"✓ План {plan} выдан @{username} до {expires_at.date()}")
+    
+    # Уведомляем пользователя
+    await bot.send_message(
+        user.telegram_id,
+        f"🎉 Тебе выдан план {plan.upper()} до {expires_at.date()}!\n\n"
+        f"Теперь доступно:\n"
+        f"• До 100 фактов памяти\n"
+        f"• До 50 голосовых в день\n"
+        f"• Инициативные сообщения\n\n"
+        f"/settings для настройки"
+    )
+```
+
+**MVP MUST:**
+- Таблица user_plans
+- Проверка лимитов в коде
+- Админ-команда для выдачи планов
+
+**V1 LATER:**
+- Интеграция Telegram Stars/Payments
+- Автоматическое продление
+- Промокоды
+
+---
+
+## 14. Docker Compose Contract (NEW)
+
+### 14.1 Обязательный docker-compose.yml
+
+**Этот раздел является строгим контрактом. Любые отклонения от этой структуры недопустимы без явного обсуждения.**
+
+```yaml
+version: '3.8'
+
+services:
+  # PostgreSQL база данных
+  postgres:
+    image: postgres:16-alpine
+    container_name: sofia-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sofia}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-sofia_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-sofia_db}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./app/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-sofia}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - sofia-network
+
+  # Redis для кэширования
+  redis:
+    image: redis:7-alpine
+    container_name: sofia-redis
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-}
+    volumes:
+      - redis_data:/data
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "--raw", "incr", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - sofia-network
+
+  # Telegram бот (основной сервис)
+  bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sofia-bot
+    command: python -m app.main
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-sofia}:${POSTGRES_PASSWORD:-sofia_pass}@postgres:5432/${POSTGRES_DB:-sofia_db}
+      - REDIS_URL=redis://:${REDIS_PASSWORD:-}@redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - sofia-network
+    volumes:
+      - ./app:/app/app:ro  # Read-only монтирование для production
+
+  # Worker для фоновых задач
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sofia-worker
+    command: python -m app.worker.scheduler
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-sofia}:${POSTGRES_PASSWORD:-sofia_pass}@postgres:5432/${POSTGRES_DB:-sofia_db}
+      - REDIS_URL=redis://:${REDIS_PASSWORD:-}@redis:6379/0
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      bot:
+        condition: service_started
+    restart: unless-stopped
+    networks:
+      - sofia-network
+
+  # API для healthcheck и webhook (опционально для MVP)
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: sofia-api
+    command: uvicorn app.api.app:app --host 0.0.0.0 --port 8000
+    env_file:
+      - .env
+    environment:
+      - DATABASE_URL=postgresql+asyncpg://${POSTGRES_USER:-sofia}:${POSTGRES_PASSWORD:-sofia_pass}@postgres:5432/${POSTGRES_DB:-sofia_db}
+      - REDIS_URL=redis://:${REDIS_PASSWORD:-}@redis:6379/0
+    ports:
+      - "${API_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - sofia-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  sofia-network:
+    driver: bridge
+```
+
+### 14.2 Принципы Docker Compose Contract
+
+**1. Единый образ для bot/worker/api**
+
+Все три сервиса используют одинаковый Dockerfile, но разные команды запуска:
+- `bot`: `python -m app.main`
+- `worker`: `python -m app.worker.scheduler`
+- `api`: `uvicorn app.api.app:app --host 0.0.0.0 --port 8000`
+
+**Почему:** Единый код, единые зависимости, упрощённый деплой.
+
+**2. Healthchecks для всех сервисов**
+
+Каждый сервис имеет healthcheck для корректного порядка запуска:
+- `postgres`: `pg_isready`
+- `redis`: `redis-cli ping`
+- `api`: `curl /health`
+
+**Почему:** Гарантирует, что зависимые сервисы стартуют только после готовности БД и Redis.
+
+**3. depends_on с condition**
+
+```yaml
+depends_on:
+  postgres:
+    condition: service_healthy
+  redis:
+    condition: service_healthy
+```
+
+**Почему:** Избегает race conditions при старте.
+
+**4. Volumes для данных**
+
+- `postgres_data`: Персистентность базы данных
+- `redis_data`: Персистентность Redis (AOF)
+
+**Почему:** Данные не теряются при перезапуске контейнеров.
+
+**5. Networks**
+
+Все сервисы в одной сети `sofia-network` для изоляции и простоты коммуникации.
+
+**6. Environment variables**
+
+Все конфигурационные параметры через `.env` файл:
+- Никаких захардкоженных значений
+- Простая смена конфигурации без пересборки образов
+
+### 14.3 Миграции БД
+
+**Стратегия для MVP: schema.sql при инициализации**
+
+```yaml
+postgres:
+  volumes:
+    - ./app/db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+```
+
+PostgreSQL автоматически выполняет `.sql` файлы из `/docker-entrypoint-initdb.d/` при первом запуске.
+
+**app/db/schema.sql:**
+
+```sql
+-- Все CREATE TABLE из раздела 6.2
+-- Создаётся автоматически при первом docker compose up
+```
+
+**Для production (V1):**
+
+Миграции через Alembic:
+- Отдельный init-контейнер OR
+- Bot выполняет миграции при старте
+
+```python
+# app/main.py
+async def run_migrations():
+    """Выполнить миграции перед запуском бота."""
+    import subprocess
+    subprocess.run(["alembic", "upgrade", "head"], check=True)
+
+if __name__ == "__main__":
+    asyncio.run(run_migrations())
+    # Далее запуск бота
+```
+
+**MVP MUST:**
+- schema.sql для инициализации
+- Автоматическое создание таблиц
+
+**V1 LATER:**
+- Alembic миграции
+- Init-контейнер для миграций
+
+### 14.4 Команды запуска
+
+**Полный цикл от клонирования до запуска:**
+
+```bash
+# 1. Клонировать репозиторий
+git clone https://github.com/your-org/sofia-bot.git
+cd sofia-bot
+
+# 2. Скопировать .env.example и заполнить
+cp .env.example .env
+nano .env  # Заполнить BOT_TOKEN, OPENAI_API_KEY
+
+# 3. Запустить все сервисы
+docker compose up -d --build
+
+# 4. Проверить логи
+docker compose logs -f bot
+
+# 5. Проверить healthcheck API
+curl http://localhost:8000/health
+
+# 6. Остановить
+docker compose down
+
+# 7. Полная очистка (включая данные)
+docker compose down -v
+```
+
+**Принцип:**
+> clone → заполнить .env → docker compose up
+
+**Не больше 3 команд для запуска MVP.**
+
+**MVP MUST:**
+- Работающий docker-compose.yml
+- README с инструкциями запуска
+- .env.example со всеми необходимыми переменными
+
+### 14.5 .env.example (обязательный и полный)
+
+```env
+# ==========================================
+# TELEGRAM BOT
+# ==========================================
+BOT_TOKEN=1234567890:ABCdefGHIjklMNOpqrsTUVwxyz
+# Получить: https://t.me/BotFather
+
+# ==========================================
+# OPENAI API
+# ==========================================
+OPENAI_API_KEY=sk-...
+# Получить: https://platform.openai.com/api-keys
+
+OPENAI_BASE_URL=https://api.openai.com/v1
+# Для прокси/alternative endpoints
+
+OPENAI_MODEL_CHAT=gpt-4o-mini
+OPENAI_MODEL_TRANSCRIBE=whisper-1
+OPENAI_MODEL_TTS=tts-1
+
+# ==========================================
+# DATABASE
+# ==========================================
+POSTGRES_USER=sofia
+POSTGRES_PASSWORD=sofia_pass_change_me
+POSTGRES_DB=sofia_db
+POSTGRES_PORT=5432
+
+DATABASE_URL=postgresql+asyncpg://sofia:sofia_pass_change_me@postgres:5432/sofia_db
+
+# ==========================================
+# REDIS
+# ==========================================
+REDIS_PASSWORD=
+# Оставить пустым для локальной разработки
+REDIS_PORT=6379
+REDIS_URL=redis://:@redis:6379/0
+
+# ==========================================
+# APPLICATION
+# ==========================================
+ENVIRONMENT=development
+# Варианты: development, production
+
+LOG_LEVEL=INFO
+# Варианты: DEBUG, INFO, WARNING, ERROR
+
+TIMEZONE=Europe/Moscow
+
+# ==========================================
+# SECURITY
+# ==========================================
+SECRET_KEY=your-secret-key-change-me-in-production
+# Генерация: openssl rand -hex 32
+
+# ==========================================
+# ADMIN
+# ==========================================
+ADMIN_IDS=123456789,987654321
+# Telegram user IDs админов через запятую
+
+# ==========================================
+# LIMITS (опционально, override defaults)
+# ==========================================
+# FREE_PLAN_MEMORY_LIMIT=20
+# FREE_PLAN_VOICE_LIMIT_PER_DAY=10
+
+# ==========================================
+# API (если используется)
+# ==========================================
+API_PORT=8000
+```
+
+**MVP MUST:**
+- Этот файл в корне репозитория
+- Все необходимые переменные с комментариями
+- Примеры значений
+- Ссылки где получить ключи
+
+---
+
+## 15. DevOps и Инфраструктура
+
+### 15.1 Структура репозитория
+
+```
+sofia-bot/
+├── README.md
+├── .env.example
+├── .gitignore
+├── docker-compose.yml
+├── Dockerfile
+├── pyproject.toml
+├── poetry.lock
+├── alembic.ini
+├── app/
+│   ├── __init__.py
+│   ├── main.py
+│   ├── config/
+│   │   ├── __init__.py
+│   │   └── settings.py
+│   ├── bot/
+│   │   ├── __init__.py
+│   │   ├── handlers/
+│   │   │   ├── __init__.py
+│   │   │   ├── start.py
+│   │   │   ├── chat.py
+│   │   │   ├── voice.py
+│   │   │   ├── memory.py
+│   │   │   ├── todo.py
+│   │   │   └── settings.py
+│   │   ├── middlewares/
+│   │   │   ├── __init__.py
+│   │   │   ├── auth.py
+│   │   │   └── logging.py
+│   │   ├── keyboards/
+│   │   │   ├── __init__.py
+│   │   │   └── common.py
+│   │   └── filters/
+│   │       ├── __init__.py
+│   │       └── plan.py
+│   ├── services/
+│   │   ├── __init__.py
+│   │   ├── chat_service.py
+│   │   ├── memory_service.py
+│   │   ├── todo_service.py
+│   │   ├── initiative_service.py
+│   │   ├── safety_service.py
+│   │   └── prompts/
+│   │       ├── system_prompt_ru.txt
+│   │       └── system_prompt_en.txt
+│   ├── adapters/
+│   │   ├── __init__.py
+│   │   ├── openai_client.py
+│   │   ├── stt.py
+│   │   └── tts.py
+│   ├── repositories/
+│   │   ├── __init__.py
+│   │   ├── base.py
+│   │   ├── user_repo.py
+│   │   ├── message_repo.py
+│   │   ├── memory_repo.py
+│   │   └── todo_repo.py
+│   ├── db/
+│   │   ├── __init__.py
+│   │   ├── database.py
+│   │   ├── schema.sql
+│   │   └── migrations/
+│   │       ├── env.py
+│   │       └── versions/
+│   ├── worker/
+│   │   ├── __init__.py
+│   │   └── scheduler.py
+│   ├── api/
+│   │   ├── __init__.py
+│   │   ├── app.py
+│   │   └── routes/
+│   │       ├── __init__.py
+│   │       ├── health.py
+│   │       └── webhook.py
+│   └── utils/
+│       ├── __init__.py
+│       ├── logging.py
+│       └── time.py
+├── tests/
+│   ├── __init__.py
+│   ├── conftest.py
+│   ├── unit/
+│   │   ├── test_chat_service.py
+│   │   ├── test_memory_service.py
+│   │   └── test_safety_service.py
+│   └── integration/
+│       ├── test_bot_handlers.py
+│       └── test_repositories.py
+└── docs/
+    ├── 00_overview.md
+    ├── 01_product_vision.md
+    └── ...
+```
+
+**MVP MUST:**
+- Эта структура папок
+- Все основные модули
+
+**V1 LATER:**
+- Расширение tests/
+- Дополнительные адаптеры
+
+### 15.2 Dockerfile
+
+```dockerfile
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
+
+WORKDIR /app
+
+# Установка системных зависимостей
+RUN apt-get update && apt-get install -y \
+    gcc \
+    postgresql-client \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Копирование файлов зависимостей
+COPY pyproject.toml poetry.lock ./
+
+# Установка Poetry и зависимостей
+RUN pip install poetry && \
+    poetry config virtualenvs.create false && \
+    poetry install --no-dev --no-interaction --no-ansi
+
+# Копирование приложения
+COPY app/ ./app/
+COPY alembic.ini ./
+
+# Healthcheck (для API контейнера)
+HEALTHCHECK --interval=30s --timeout=10s --retries=3 \
+  CMD curl -f http://localhost:8000/health || exit 1
+
+EXPOSE 8000
+
+# Команда запуска переопределяется в docker-compose
+CMD ["python", "-m", "app.main"]
+```
+
+**MVP MUST:**
+- Этот Dockerfile
+- Poetry для управления зависимостями
+
+---
+
+## 16. План Развития (Roadmap)
+
+### 16.1 MVP (0-2 месяца)
+
+**Цель:** Запуск базовой версии для бета-тестирования с 100-500 пользователями
+
+| Неделя | Задачи | Приоритет |
+|--------|--------|-----------|
+| **1-2** | Базовая архитектура: Docker, БД, aiogram, OpenAI | **MVP MUST** |
+| **3-4** | Система памяти: схема БД, MemoryService, summary generation | **MVP MUST** |
+| **5-6** | ChatService + промпты + SafetyService + голос (STT) | **MVP MUST** |
+| **7** | TodoService + scheduler для напоминаний | **MVP MUST** |
+| **8** | Тестирование, исправление багов, бета-тест | **MVP MUST** |
+
+**Критерии готовности MVP:**
+- [ ] Бот отвечает < 3 сек
+- [ ] Память сохраняется и используется
+- [ ] Todo работает корректно
+- [ ] SafetyService с базовыми триггерами
+- [ ] Нет критических багов
+- [ ] Дисклеймер и GDPR compliance
+- [ ] Docker compose up работает из коробки
+
+### 16.2 v1.0 (3-4 месяца)
+
+**Цель:** Публичный релиз с монетизацией и 1,000+ пользователей
+
+**Новые функции:**
+
+- Инициативные сообщения (утро/вечер)
+- Платёжная интеграция (Telegram Stars)
+- Промокоды и реферальная программа
+- Расширенная аналитика (дашборд)
+- Английская версия
+- Sentry для error tracking
+- Prometheus + Grafana
+
+**V1 LATER:**
+- Эти функции не блокируют MVP
+- Реализуются после успешного запуска
+
+### 16.3 v2.0 (6-12 месяцев)
+
+**Цель:** Продвинутые AI-функции и 10,000+ пользователей
+
+- RAG (база знаний)
+- Эмоциональный интеллект (sentiment analysis)
+- Группы поддержки (опционально)
+- Интеграции (Google Calendar, Apple Health)
+- Web-интерфейс
+
+---
+
+## 17. Инструкции для Разработки
+
+### 17.1 Для разработчиков
+
+**Общие правила:**
+
+1. **Не импровизировать с архитектурой** — следовать документации
+2. **Не менять названия модулей** без обсуждения
+3. **Не объединять сервисы** если они разделены
+4. **Не добавлять улучшения** без задачи
+5. **Асинхронный код** везде
+6. **Типизация** обязательна (mypy)
+7. **Тесты** для всех сервисов
+
+**MVP MUST:**
+- Все правила соблюдаются
+- Code review обязателен
+
+### 17.2 Критерии готовности кода
+
+**Код считается готовым, если:**
+
+- [ ] `docker compose up` работает без ошибок
+- [ ] Бот отвечает в Telegram
+- [ ] Память сохраняется и читается
+- [ ] Проходят все unit-тесты
+- [ ] Покрытие тестами > 70%
+- [ ] Нет ошибок mypy
+- [ ] Код отформатирован ruff
+- [ ] .env.example актуален
+- [ ] README обновлён
+
+**MVP MUST:**
+- Все пункты выполнены
+
+---
+
+## 18. Критерии Качества и Тестирование
+
+### 18.1 Уровни тестирования
+
+**1. Unit Tests**
+
+**Что тестируем:**
+- Сервисы (ChatService, MemoryService, TodoService)
+- SafetyService с триггерами
+- Утилиты
+
+**MVP MUST:**
+- Unit-тесты для всех сервисов
+- Покрытие > 70%
+
+**2. Integration Tests**
+
+**Что тестируем:**
+- Repositories + PostgreSQL
+- Cache + Redis
+
+**MVP SHOULD:**
+- Базовые integration тесты
+
+**V1 LATER:**
+- Полный набор integration тестов
+
+**3. E2E Tests**
+
+**MVP SHOULD:**
+- 2-3 критических сценария
+
+**V1 LATER:**
+- Полный E2E coverage
+
+---
+
+## 19. Мониторинг и Observability
+
+### 19.1 Структурированное логирование
+
+**MVP MUST:**
+- structlog для логирования
+- JSON формат логов
+
+**V1 LATER:**
+- Централизованный сбор логов
+- Elasticsearch/Kibana
+
+### 19.2 Метрики
+
+**MVP SHOULD:**
+- Базовые метрики (messages count, errors)
+
+**V1 LATER:**
+- Prometheus + Grafana
+- Детальные дашборды
+
+### 19.3 Error Tracking
+
+**MVP SHOULD:**
+- Базовое логирование ошибок
+
+**V1 LATER:**
+- Sentry интеграция
+
+---
+
+## 20. Улучшения и Оптимизации
+
+### 20.1 Производительность
+
+**MVP MUST:**
+- Индексы на частые запросы
+- Connection pooling для PostgreSQL
+- Redis кэширование последних сообщений
+
+**V1 LATER:**
+- Оптимизация запросов
+- Батчинг операций
+
+### 20.2 Масштабирование
+
+**MVP:**
+- Рассчитано на 1,000 пользователей
+- Одинстанс bot/worker
+
+**V1:**
+- До 10,000 пользователей
+- Горизонтальное масштабирование
+
+### 20.3 Снижение затрат на OpenAI
+
+**MVP:**
+- Использование GPT-4o-mini
+- Ограничение max_tokens
+
+**V1:**
+- Кэширование частых ответов
+- Semantic similarity для FAQ
+- Batch API
+
+**Расчёт затрат MVP:**
+
+```
+1000 пользователей × 10 сообщений/день = 10,000 запросов/день
+
+GPT-4o-mini:
+- Input: 800 tokens × $0.15/1M = $0.00012
+- Output: 100 tokens × $0.60/1M = $0.00006
+- Итого: $0.00018 за запрос
+
+10,000 × $0.00018 = $1.80/день = $54/месяц
+
+При 10,000 пользователей: $540/месяц
+```
+
+**V1 оптимизация:**
+- Снижение до $300-400/мес через кэширование
+
+---
+
+## Заключение
+
+Данная документация предоставляет полное описание проекта Sofia с учётом всех замечаний:
+
+✅ **Чёткое разделение MVP / V1 / LATER** — каждая функция помечена приоритетом  
+✅ **Docker Compose Contract** — строгая спецификация запуска  
+✅ **Точные лимиты монетизации** — таблица со всеми значениями для кода  
+✅ **End-to-End поток данных** — полная последовательность обработки сообщения  
+
+**Ключевые принципы:**
+
+1. **MVP First** — только необходимое для запуска
+2. **Clone → .env → Up** — простота запуска
+3. **Точные лимиты** — для тестирования и экономики
+4. **Graceful degradation** — пользователь всегда получает ответ
+
+**Следующие шаги:**
+
+1. Настройка инфраструктуры (Docker)
+2. Реализация ядра (Bot + ChatService + Memory)
+3. Бета-тест с 50-100 пользователей
+4. Итерация на основе feedback
+5. Публичный запуск MVP
+
+> **"Помогает ли это пользователю чувствовать себя менее одинокой?"**
+
+Этот вопрос — фильтр для каждого технического решения.
+
+---
+
+**© 2026 Sofia Project. Все технические решения принимаются через призму пользовательского опыта.**
